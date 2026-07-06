@@ -1,0 +1,586 @@
+/* =============================================================================
+   style.css — Daily Verse
+   Mobile-first. One time-of-day theme is active at a time via a class on
+   <body> (period-morning / period-afternoon / period-evening / period-night),
+   set by js/time-period.js. The greeting text and the verse card always
+   share the same accent color for the active period.
+   ============================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Work+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --paper: #FBF7EF;
+  --paper-card: #FFFFFF;
+  --ink: #201C2E;
+  --ink-soft: #5B5670;
+  --line: #E7DFCB;
+
+  --morning-1: #F6A94A;
+  --morning-2: #FCD98B;
+  --morning-ink: #7A4A12;
+
+  --afternoon-1: #2F8FDE;
+  --afternoon-2: #8FC6F2;
+  --afternoon-ink: #0E4E82;
+
+  --evening-1: #E1633F;
+  --evening-2: #F0A38B;
+  --evening-ink: #7A2E19;
+
+  --night-1: #2E2A63;
+  --night-2: #4F4A8C;
+  --night-ink: #E6C594;
+
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 10px 30px -12px rgba(32, 28, 46, 0.18);
+  --focus-ring: 0 0 0 3px rgba(47, 143, 222, 0.35);
+
+  font-size: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Work Sans', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body.theme-dark {
+  --paper: #17141F;
+  --paper-card: #221E30;
+  --ink: #F2EEE4;
+  --ink-soft: #B7AFC9;
+  --line: #34304A;
+}
+
+h1, h2, h3, .display { font-family: 'Fraunces', Georgia, serif; }
+
+button, input, select { font-family: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+
+/* Visible focus state everywhere — required for keyboard accessibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.is-hidden { display: none !important; }
+
+/* ---------- Layout shell ---------- */
+.app-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 10;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, var(--morning-1), var(--afternoon-1), var(--evening-1), var(--night-1), var(--morning-1));
+  flex-shrink: 0;
+}
+
+.brand-name { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+
+.lang-switch {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.lang-switch button {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  letter-spacing: 0.04em;
+}
+
+.lang-switch button.is-active { background: var(--ink); color: var(--paper); }
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--paper-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  padding: 0;
+}
+
+/* ---------- Tabs ---------- */
+.tabbar {
+  display: flex;
+  gap: 4px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 74px;
+  background: var(--paper);
+  z-index: 9;
+}
+
+.tab-btn {
+  border: none;
+  background: none;
+  padding: 10px 16px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab-btn.is-active { color: var(--ink); border-bottom-color: var(--morning-1); }
+
+/* Sections now flow continuously down the page (scroll, not hidden tabs) */
+.page-section { scroll-margin-top: 88px; }
+
+.section-heading { padding: 40px 24px 4px; }
+.section-heading h2 { font-size: 1.6rem; font-weight: 500; margin: 0 0 6px; }
+.section-heading p { color: var(--ink-soft); font-size: 0.92rem; margin: 0; }
+
+.scroll-hint {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  margin: 18px 24px 0;
+  opacity: 0.8;
+}
+
+/* ---------- Greeting hero ---------- */
+.hero { padding: 36px 24px 8px; }
+
+.hero-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+  margin: 0 0 6px;
+}
+
+.hero-greeting {
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  font-weight: 500;
+  margin: 0;
+  transition: color 0.4s ease;
+}
+
+/* Greeting color always matches the currently active period's card accent */
+body.period-morning .hero-greeting { color: var(--morning-1); }
+body.period-afternoon .hero-greeting { color: var(--afternoon-1); }
+body.period-evening .hero-greeting { color: var(--evening-1); }
+body.period-night .hero-greeting { color: var(--night-ink); }
+
+.hero-sub { color: var(--ink-soft); font-size: 0.95rem; margin: 8px 0 0; }
+
+.refresh-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+
+.refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper-card);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.refresh-btn:active { transform: translateY(1px); }
+.refresh-btn svg { transition: transform 0.5s ease; }
+.refresh-btn.is-spinning svg { transform: rotate(360deg); }
+
+/* ---------- Single verse card (one period shown at a time) ---------- */
+.verse-card {
+  position: relative;
+  background: var(--paper-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  padding: 26px 22px 22px;
+  margin: 20px 24px 0;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.verse-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+}
+
+.verse-card--morning::before { background: linear-gradient(90deg, var(--morning-1), var(--morning-2)); }
+.verse-card--afternoon::before { background: linear-gradient(90deg, var(--afternoon-1), var(--afternoon-2)); }
+.verse-card--evening::before { background: linear-gradient(90deg, var(--evening-1), var(--evening-2)); }
+.verse-card--night::before { background: linear-gradient(90deg, var(--night-1), var(--night-2)); }
+
+.verse-text {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.verse-ref { font-size: 0.88rem; font-weight: 600; color: var(--ink-soft); margin: 0; }
+
+.card-actions { display: flex; gap: 8px; }
+
+.chip-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.chip-btn--accent { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip-btn--inline { flex: none; padding: 8px 16px; }
+
+/* ---------- Bible reader ---------- */
+.bible-toolbar { display: flex; flex-wrap: wrap; gap: 10px; padding: 20px 24px 0; }
+
+.ref-search {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+}
+
+.ref-search input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.88rem;
+  color: var(--ink);
+  flex: 1;
+  min-width: 0;
+}
+
+.select-field {
+  border: 1px solid var(--line);
+  background: var(--paper-card);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.select-field--book { flex: 1 1 220px; }
+.select-field--chapter { flex: 0 0 130px; }
+
+.chapter-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px 0;
+}
+
+.chapter-nav h2 { font-size: 1.05rem; font-weight: 500; margin: 0; }
+
+.reader-box {
+  margin: 16px 24px 0;
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  min-height: 220px;
+}
+
+.reader-box p { font-size: 0.98rem; line-height: 1.75; margin: 0 0 10px; }
+
+.verse-num {
+  font-size: 0.68rem;
+  font-weight: 700;
+  vertical-align: super;
+  color: var(--morning-ink);
+  margin-right: 4px;
+}
+
+.state-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 50px 10px;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.download-chapter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(100% - 48px);
+  margin: 14px 24px 0;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 13px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* ---------- Stories ---------- */
+.stories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  padding: 16px 24px 8px;
+}
+
+.story-card {
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.story-title { font-size: 1.05rem; font-weight: 500; margin: 0; }
+.story-ref { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--morning-ink); margin: 0; }
+.story-summary { font-size: 0.88rem; line-height: 1.6; color: var(--ink-soft); margin: 0 0 6px; flex: 1; }
+.story-read-btn { align-self: flex-start; }
+
+/* ---------- Settings ---------- */
+.settings-block { padding: 20px 24px 0; }
+
+.settings-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  margin: 0 0 10px;
+}
+
+.pill-row { display: flex; gap: 8px; margin-bottom: 24px; }
+
+.pill-btn {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--paper-card);
+  border-radius: var(--radius-md);
+  padding: 11px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pill-btn.is-active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.info-card {
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.info-card h3 { font-size: 0.92rem; margin: 0 0 8px; }
+.info-card p, .info-card li { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.6; }
+.info-card ul { margin: 0; padding-left: 18px; }
+
+/* ---------- Newsletter ---------- */
+.newsletter {
+  margin: 32px 24px 0;
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 26px 22px;
+}
+
+.newsletter-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--morning-ink);
+  margin: 0 0 8px;
+}
+
+.newsletter-title { font-size: 1.3rem; font-weight: 500; margin: 0 0 8px; }
+.newsletter-body { font-size: 0.9rem; color: var(--ink-soft); margin: 0 0 20px; line-height: 1.6; }
+
+.newsletter-form { display: flex; flex-direction: column; gap: 14px; }
+
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+
+.form-field label { font-size: 0.8rem; font-weight: 600; color: var(--ink); }
+
+.form-field input {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.form-field input[aria-invalid="true"] { border-color: var(--evening-1); }
+
+.newsletter-submit {
+  border: none;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.form-feedback { font-size: 0.85rem; margin: 0; min-height: 1.2em; }
+.form-feedback--error p { color: var(--evening-1); font-weight: 600; margin: 0; }
+.form-feedback--success p { color: #2E7D4F; font-weight: 600; margin: 0; }
+
+/* ---------- Footer ---------- */
+.app-footer {
+  margin-top: auto;
+  padding: 30px 24px 40px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.footer-tagline { font-size: 0.75rem; margin: 0 0 6px; }
+
+.footer-watermark {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  opacity: 0.75;
+  margin: 0;
+}
+
+.footer-credit {
+  font-size: 0.72rem;
+  margin: 10px 0 0;
+  opacity: 0.75;
+}
+
+.footer-credit-name { font-weight: 600; }
+
+.footer-socials {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+}
+
+.footer-social-link:hover,
+.footer-social-link:focus-visible {
+  opacity: 1;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 520px) {
+  .topbar { padding: 16px 16px 10px; }
+  .tabbar { padding: 0 16px; }
+  .hero { padding: 28px 16px 4px; }
+  .verse-card { margin-left: 16px; margin-right: 16px; }
+  .bible-toolbar, .chapter-nav, .settings-block, .section-heading { padding-left: 16px; padding-right: 16px; }
+  .reader-box { margin-left: 16px; margin-right: 16px; }
+  .stories-grid { padding-left: 16px; padding-right: 16px; }
+  .download-chapter-btn { width: calc(100% - 32px); margin-left: 16px; margin-right: 16px; }
+  .newsletter { margin-left: 16px; margin-right: 16px; padding: 22px 18px; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .refresh-btn svg,
+  .hero-greeting {
+    transition: none;
+  }
+  .refresh-btn.is-spinning svg { transform: none; }
+}

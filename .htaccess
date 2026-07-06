@@ -1,0 +1,43 @@
+# Security headers for shared Apache hosting (cPanel / Hostinger / GoDaddy).
+# These cannot be set via <meta> tags in HTML — they must be real HTTP
+# response headers — so this file is what actually enforces them once
+# uploaded to public_html alongside index.html.
+#
+# Site by Akash Bill Bright
+# Instagram: https://instagram.com/akashbillbright
+# YouTube:   https://www.youtube.com/@akashbillbright
+
+<IfModule mod_headers.c>
+  # Blocks this site from being embedded in an <iframe> on another domain
+  # (clickjacking protection). CSP's frame-ancestors (set via meta tag in
+  # index.html) does the same job in modern browsers; this covers older ones.
+  Header always set X-Frame-Options "DENY"
+
+  # Stops browsers from guessing/re-interpreting a file's MIME type, which
+  # can otherwise be abused to run a script disguised as an image/font/etc.
+  Header always set X-Content-Type-Options "nosniff"
+
+  # Limits how much of this site's URL is leaked to other origins when a
+  # visitor clicks an outbound link (e.g. the Instagram/YouTube footer links).
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Disables browser features this site never uses, so an injected script
+  # (or a compromised third-party one) can't access them.
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+
+  # Forces HTTPS for a year, including subdomains, once the site has been
+  # loaded over HTTPS at least once. Only enable this once your domain's
+  # SSL certificate is confirmed working — it's hard to undo quickly.
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# Serve every file with its correct type — helps the CSP's script-src/
+# style-src rules apply the way browsers expect.
+<IfModule mod_mime.c>
+  AddType application/javascript .js
+  AddType text/css .css
+  AddType image/svg+xml .svg
+</IfModule>
+
+# Turn off directory listing so visitors can't browse the raw file list.
+Options -Indexes
